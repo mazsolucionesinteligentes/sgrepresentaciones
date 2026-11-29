@@ -133,4 +133,3 @@ button.equipo:hover,button.equipo:focus-visible{border-color:var(--oro);transfor
 .eqfotos figcaption{padding:10px 12px;background:#0f0f11;color:var(--txt);font-weight:700;font-size:17px}
 .eqlista{margin:0 20px 22px;color:var(--txt2)}
 @media (max-width:760px){.eqfotos{grid-template-columns:1fr;padding:14px}.eqfotos img{height:260px}.dlg-cab h3{font-size:20px}}
-.eqfotos .oscuro-fondo,.eqfotos .oscuro-fondo img{background:#000}
