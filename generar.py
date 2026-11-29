@@ -213,9 +213,9 @@ def portada():
     <img class="hero-logo" src="logos/sg.png" alt="">
   </section>
   <section class="atajos" aria-label="Nuestros artistas">{atajos()}</section>
+  {cualquiera()}
   <h2 class="titulo" id="artistas">Nuestros artistas</h2>
   {''.join(artista(a) for a in ARTISTAS)}
-  {cualquiera()}
 
   <section class="bloque" id="sonido">
     <h2 class="titulo">Alquiler de sonido, pantallas y DJ</h2>
