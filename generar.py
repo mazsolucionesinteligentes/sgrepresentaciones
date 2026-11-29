@@ -202,7 +202,7 @@ def portada():
         + '</div><ul class="eqlista">' + "".join(f"<li>{x}</li>" for x in xs) + "</ul></dialog>"
         for k, (i, t, xs, fs) in enumerate(EQUIPOS))
     nombres = ", ".join(a["nombre"] for a in ARTISTAS)
-    cuerpo = f"""{cualquiera()}
+    cuerpo = f"""
   <section class="hero" id="inicio">
     <div class="hero-txt">
       <p class="kicker">Más de 20 años en el rubro artístico</p>
@@ -215,7 +215,7 @@ def portada():
   <section class="atajos" aria-label="Nuestros artistas">{atajos()}</section>
   <h2 class="titulo" id="artistas">Nuestros artistas</h2>
   {''.join(artista(a) for a in ARTISTAS)}
-  <p class="mas">¿Buscás otro grupo de {GENEROS}? Te lo conseguimos. <a href="#contacto">Consultanos</a>.</p>
+  {cualquiera()}
 
   <section class="bloque" id="sonido">
     <h2 class="titulo">Alquiler de sonido, pantallas y DJ</h2>
