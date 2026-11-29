@@ -116,3 +116,21 @@ footer img{height:90px;margin:0 auto 10px}
   .contratar .btn{flex:1 1 100%}
   .cab h3{font-size:30px}
 }
+
+/* Cajas de equipos: se tocan y abren las fotos */
+button.equipo{font:inherit;color:inherit;text-align:left;cursor:pointer;display:flex;flex-direction:column;transition:border-color .15s,transform .15s}
+button.equipo:hover,button.equipo:focus-visible{border-color:var(--oro);transform:translateY(-2px);outline:none}
+.equipo ul{flex:1}
+.equipo .ver{margin-top:12px;color:var(--oro2);font-weight:800;font-size:16px}
+.eqdlg{width:min(980px,94vw);max-height:90vh;padding:0;border:2px solid var(--oro);border-radius:18px;background:var(--panel);color:var(--txt)}
+.eqdlg::backdrop{background:rgba(0,0,0,.8)}
+.dlg-cab{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;background:var(--panel);border-bottom:1px solid var(--line)}
+.dlg-cab h3{margin:0;color:var(--oro);font-size:24px}
+.cerrar{font:inherit;font-weight:800;font-size:18px;min-height:48px;padding:8px 18px;border-radius:10px;border:0;background:var(--oro);color:#000;cursor:pointer}
+.eqfotos{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;padding:20px}
+.eqfotos figure{margin:0;background:#fff;border-radius:12px;overflow:hidden}
+.eqfotos img{width:100%;height:300px;object-fit:contain;background:#fff}
+.eqfotos figcaption{padding:10px 12px;background:#0f0f11;color:var(--txt);font-weight:700;font-size:17px}
+.eqlista{margin:0 20px 22px;color:var(--txt2)}
+@media (max-width:760px){.eqfotos{grid-template-columns:1fr;padding:14px}.eqfotos img{height:260px}.dlg-cab h3{font-size:20px}}
+.eqfotos .oscuro-fondo,.eqfotos .oscuro-fondo img{background:#000}

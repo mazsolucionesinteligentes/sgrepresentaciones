@@ -40,19 +40,27 @@ ARTISTAS = [
          galeria=["skandalo-vivo-1", "skandalo-vivo-3"]),
 ]
 
+# (icono, título, items, fotos [(archivo en equipos/, epígrafe)]) — al tocar la caja se abren las fotos
 EQUIPOS = [
     ("🔊", "Sistema de sonido principal", ["Line array dBTechnologies DVA T12 (hasta 10 módulos)",
                                           "4 subwoofers dBTechnologies DVA S30N (doble 18\")",
-                                          "Refuerzos line array STS Suono 8 para otros sectores"]),
-    ("🎧", "Monitoreo", ["8 monitores dBTechnologies DVX"]),
-    ("🎛️", "Consola", ["Consola digital Allen & Heath SQ-6 (24 canales, expandible a 48)"]),
+                                          "Refuerzos line array STS Suono 8 para otros sectores"],
+     [("t12.jpg", "Line array dBTechnologies DVA T12"), ("s30n.jpg", "Subwoofer dBTechnologies DVA S30N (doble 18\")")]),
+    ("🎧", "Monitoreo", ["8 monitores dBTechnologies DVX"],
+     [("dvx.jpg", "Monitor de escenario dBTechnologies DVX")]),
+    ("🎛️", "Consola", ["Consola digital Allen & Heath SQ-6 (24 canales, expandible a 48)"],
+     [("sq6.jpg", "Consola digital Allen & Heath SQ-6"), ("sq6-detalle.jpg", "Allen & Heath SQ-6 (detalle)")]),
     ("🎤", "Micrófonos", ["Inalámbricos Shure Beta 58 QLXD4 y Sennheiser G4 EW100",
                           "Shure Beta 58, SM58, Beta 57, PG56 y condenser Shure 81",
-                          "Sennheiser 904 para batería · pies y cableado Neutrik"]),
+                          "Sennheiser 904 para batería · pies y cableado Neutrik"],
+     [("beta58.jpg", "Shure Beta 58 (también inalámbrico QLXD4)"), ("sm58.jpg", "Shure SM58"), ("beta57.jpg", "Shure Beta 57"),
+      ("sm81.jpg", "Condenser Shure SM81"), ("e904.jpg", "Sennheiser e904 para batería")]),
     ("📺", "Pantalla LED", ["Pantalla LED de 5 x 3 metros con estructura",
-                            "Armado, operación técnica y desarmado incluidos"]),
+                            "Armado, operación técnica y desarmado incluidos"],
+     [("led-1.jpg", "Pantallas LED en un show"), ("led-2.jpg", "Pantallas LED en un show"), ("led-3.jpg", "Pantallas LED en un show")]),
     ("💿", "DJ", ["Controlador Pioneer XDJ-RX",
-                  "DJ profesional y musicalización para todo el evento"]),
+                  "DJ profesional y musicalización para todo el evento"],
+     [("xdjrx.jpg", "Controlador Pioneer DJ XDJ-RX")]),
 ]
 
 
@@ -94,8 +102,14 @@ def artista(a):
 
 def pagina():
     atajos = "".join(f'<a href="#{a["id"]}"><img src="{a["logo"]}" alt=""><span>{a["nombre"]}</span></a>' for a in ARTISTAS)
-    equipos = "".join(f'<div class="equipo"><span class="ico">{i}</span><h3>{t}</h3><ul>' + "".join(f"<li>{x}</li>" for x in xs)
-                      + "</ul></div>" for i, t, xs in EQUIPOS)
+    equipos = "".join(
+        f'<button type="button" class="equipo" data-abrir="eq{k}"><span class="ico">{i}</span><h3>{t}</h3><ul>'
+        + "".join(f"<li>{x}</li>" for x in xs) + '</ul><span class="ver">📷 Tocá para ver las fotos</span></button>'
+        f'<dialog id="eq{k}" class="eqdlg"><div class="dlg-cab"><h3>{i} {t}</h3>'
+        '<button type="button" class="cerrar" data-cerrar>✕ Cerrar</button></div><div class="eqfotos">'
+        + "".join(f'<figure{" class=oscuro-fondo" if f.startswith("led") else ""}><img src="equipos/{f}" alt="{c}" loading="lazy"><figcaption>{c}</figcaption></figure>' for f, c in fs)
+        + '</div><ul class="eqlista">' + "".join(f"<li>{x}</li>" for x in xs) + "</ul></dialog>"
+        for k, (i, t, xs, fs) in enumerate(EQUIPOS))
     tarjetas = "".join(f'<div class="tarjeta"><h3>{nom}</h3><p class="numero">{vis}</p>'
                        f'<a class="btn wa" href="{wa(n)}" target="_blank" rel="noopener">WhatsApp</a></div>'
                        for nom, n, vis in CONTACTOS)
@@ -162,6 +176,13 @@ def pagina():
 </main>
 <footer><img src="logos/sg.png" alt=""><p>SG Representaciones · Buenos Aires, Argentina</p></footer>
 <div class="barra">{barra}</div>
+<script>
+document.querySelectorAll("[data-abrir]").forEach(b => b.onclick = () => document.getElementById(b.dataset.abrir).showModal());
+document.querySelectorAll("dialog").forEach(d => {{
+  d.querySelector("[data-cerrar]").onclick = () => d.close();
+  d.onclick = e => {{ if (e.target === d) d.close(); }};
+}});
+</script>
 </body>
 </html>
 """
