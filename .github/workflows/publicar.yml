@@ -1,0 +1,31 @@
+# Lo dispara el botón "Publicar" del panel (vía la función de Supabase). Baja los artistas, rearma la web y la sube.
+name: Publicar
+on:
+  workflow_dispatch: {}
+concurrency:
+  group: publicar
+  cancel-in-progress: false
+permissions:
+  contents: write
+  pages: write
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python herramientas/bajar_supabase.py
+      - run: python generar.py
+      - name: Subir cambios
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "MAZ Soluciones Inteligentes"
+          git config user.email "mazsolucionesinteligentes@gmail.com"
+          git add -A
+          if git diff --cached --quiet; then echo "Sin cambios"; exit 0; fi
+          git commit -m "Publicado desde el panel"
+          git push
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" || true
