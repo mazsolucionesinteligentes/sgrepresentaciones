@@ -1,0 +1,151 @@
+[
+ {
+  "slug": "los-palmeras",
+  "nombre": "Los Palmeras",
+  "sub": "La leyenda de la cumbia santafesina",
+  "texto": "Más de 50 años haciendo bailar a la Argentina. Fundados en Santa Fe en 1972 por Marcos Camino y Rubén “Cacho” Deicas, son autores de clásicos como **“El Bombón Asesino”**, **“La Suavecita”** y **“Soy Sabalero”**. Hoy recorren el país con **“La Historia Tour”**.",
+  "logo": "logos/palmeras.png",
+  "foto": "img/palmeras-estudio-1.jpg",
+  "integrantes": [
+   {
+    "nombre": "Marcos Camino (h)",
+    "rol": "acordeón y dirección musical"
+   },
+   {
+    "nombre": "Pablo López",
+    "rol": "voz"
+   },
+   {
+    "nombre": "Lucas Delfratte",
+    "rol": "voz"
+   },
+   {
+    "nombre": "Exequiel Enrique, Gustavo Martínez, Darien Jorge Grenon y Silvio Medina",
+    "rol": "músicos"
+   }
+  ],
+  "videos": [
+   {
+    "tipo": "archivo",
+    "url": "video/palmeras-1.mp4",
+    "poster": "video/palmeras-1.jpg"
+   },
+   {
+    "tipo": "archivo",
+    "url": "video/palmeras-2.mp4",
+    "poster": "video/palmeras-2.jpg"
+   },
+   {
+    "tipo": "archivo",
+    "url": "video/palmeras-3.mp4",
+    "poster": "video/palmeras-3.jpg"
+   },
+   {
+    "tipo": "archivo",
+    "url": "video/palmeras-publico.mp4",
+    "poster": "video/palmeras-publico.jpg"
+   }
+  ],
+  "galeria": [
+   "img/palmeras-vivo.jpg",
+   "img/palmeras-bandera.jpg",
+   "img/palmeras-estudio-2.jpg",
+   "img/palmeras-micro.jpg"
+  ],
+  "orden": 10,
+  "visible": true
+ },
+ {
+  "slug": "xochilt",
+  "nombre": "Xochilt",
+  "sub": "“La Reina Sonidera” — ¡Seguro que sí!",
+  "texto": "**Xóchilt Mejía**, “La Reina Sonidera”, es una de las voces más queridas de la cumbia sonidera mexicana. Nacida en Sonora, México, conquistó al público con éxitos como **“Al borde del amor”**, **“Vuelve”**, **“Quiero saber de ti”** y **“El cholito”**. Un show para cantar y bailar de principio a fin.",
+  "logo": "logos/xochilt.png",
+  "foto": "img/xochilt-1.jpg",
+  "integrantes": [
+   {
+    "nombre": "Xóchilt Mejía",
+    "rol": "voz, junto a su banda en vivo"
+   }
+  ],
+  "videos": [
+   {
+    "tipo": "archivo",
+    "url": "video/xochilt-1.mp4",
+    "poster": "video/xochilt-1.jpg"
+   }
+  ],
+  "galeria": [
+   "img/xochilt-2.jpg",
+   "img/xochilt-3.jpg",
+   "img/xochilt-4.jpg"
+  ],
+  "orden": 20,
+  "visible": true
+ },
+ {
+  "slug": "sonora-tropicana",
+  "nombre": "Sonora Tropicana",
+  "sub": "Con la voz de Benetia · 20 años de gira en Argentina",
+  "texto": "Orquesta de música tropical nacida en **Medellín, Colombia**, liderada por la voz inconfundible de **Benetia**. Cumbia, merengue y ritmos del Caribe con una poderosa sección de vientos. **Celebrando 20 años de gira en Argentina**, hacen bailar a todos en las fiestas más grandes, como **La Paranoli**.",
+  "logo": "logos/tropicana.png",
+  "foto": "img/tropicana-portada.jpg",
+  "integrantes": [
+   {
+    "nombre": "Benetia",
+    "rol": "voz principal"
+   }
+  ],
+  "videos": [
+   {
+    "tipo": "archivo",
+    "url": "video/tropicana-1.mp4",
+    "poster": "video/tropicana-1.jpg"
+   },
+   {
+    "tipo": "archivo",
+    "url": "video/tropicana-2.mp4",
+    "poster": "video/tropicana-2.jpg"
+   },
+   {
+    "tipo": "archivo",
+    "url": "video/tropicana-3.mp4",
+    "poster": "video/tropicana-3.jpg"
+   }
+  ],
+  "galeria": [
+   "img/tropicana-vivo-1.jpg",
+   "img/tropicana-vivo-2.jpg",
+   "img/tropicana-vivo-3.jpg"
+  ],
+  "orden": 30,
+  "visible": true
+ },
+ {
+  "slug": "sonora-skandalo",
+  "nombre": "La Internacional Sonora Skandalo",
+  "sub": "Cumbia para bailar toda la noche",
+  "texto": "Cumbia con mucha energía y un show pensado para que nadie se quede quieto. Habitués de las noches más convocantes de Buenos Aires, como **La Paranoli**.",
+  "logo": "logos/skandalo.png",
+  "foto": "img/skandalo-vivo-2.jpg",
+  "integrantes": [],
+  "videos": [
+   {
+    "tipo": "archivo",
+    "url": "video/skandalo-1.mp4",
+    "poster": "video/skandalo-1.jpg"
+   },
+   {
+    "tipo": "archivo",
+    "url": "video/skandalo-2.mp4",
+    "poster": "video/skandalo-2.jpg"
+   }
+  ],
+  "galeria": [
+   "img/skandalo-vivo-1.jpg",
+   "img/skandalo-vivo-3.jpg"
+  ],
+  "orden": 40,
+  "visible": true
+ }
+]

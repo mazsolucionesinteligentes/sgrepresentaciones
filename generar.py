@@ -1,44 +1,13 @@
 """Arma index.html de SG Representaciones. Editar los datos de ARTISTAS / EQUIPOS y correr: python3 generar.py"""
 from pathlib import Path
-from urllib.parse import quote
+from urllib.parse import quote, urlparse
+import html, json, re
 
 CONTACTOS = [("Alejo", "5491150374720", "11 5037-4720"), ("Sergio", "5491155862649", "11 5586-2649")]
 INSTAGRAM = "sg_representaciones_"
 
-ARTISTAS = [
-    dict(id="palmeras", nombre="Los Palmeras", logo="logos/palmeras.png", sub="La leyenda de la cumbia santafesina",
-         foto="img/palmeras-estudio-1.jpg",
-         texto="Más de 50 años haciendo bailar a la Argentina. Fundados en Santa Fe en 1972 por Marcos Camino y Rubén “Cacho” Deicas, "
-               "son autores de clásicos como <b>“El Bombón Asesino”</b>, <b>“La Suavecita”</b> y <b>“Soy Sabalero”</b>. "
-               "Hoy recorren el país con <b>“La Historia Tour”</b>.",
-         integrantes=[("Marcos Camino (h)", "acordeón y dirección musical"), ("Pablo López", "voz"), ("Lucas Delfratte", "voz"),
-                      ("Exequiel Enrique, Gustavo Martínez, Darien Jorge Grenon y Silvio Medina", "músicos")],
-         videos=["palmeras-1", "palmeras-2", "palmeras-3", "palmeras-publico"],
-         galeria=["palmeras-vivo", "palmeras-bandera", "palmeras-estudio-2", "palmeras-micro"]),
-    dict(id="xochilt", nombre="Xochilt", logo="logos/xochilt.png", sub="“La Reina Sonidera” — ¡Seguro que sí!",
-         foto="img/xochilt-1.jpg",
-         texto="<b>Xóchilt Mejía</b>, “La Reina Sonidera”, es una de las voces más queridas de la cumbia sonidera mexicana. "
-               "Nacida en Sonora, México, conquistó al público con éxitos como <b>“Al borde del amor”</b>, <b>“Vuelve”</b>, "
-               "<b>“Quiero saber de ti”</b> y <b>“El cholito”</b>. Un show para cantar y bailar de principio a fin.",
-         integrantes=[("Xóchilt Mejía", "voz, junto a su banda en vivo")],
-         videos=["xochilt-1"],
-         galeria=["xochilt-2", "xochilt-3", "xochilt-4"]),
-    dict(id="tropicana", nombre="Sonora Tropicana", logo="logos/tropicana.png", sub="Con la voz de Benetia · 20 años de gira en Argentina",
-         foto="img/tropicana-portada.jpg",
-         texto="Orquesta de música tropical nacida en <b>Medellín, Colombia</b>, liderada por la voz inconfundible de <b>Benetia</b>. "
-               "Cumbia, merengue y ritmos del Caribe con una poderosa sección de vientos. <b>Celebrando 20 años de gira en Argentina</b>, "
-               "hacen bailar a todos en las fiestas más grandes, como <b>La Paranoli</b>.",
-         integrantes=[("Benetia", "voz principal")],
-         videos=["tropicana-1", "tropicana-2", "tropicana-3"],
-         galeria=["tropicana-vivo-1", "tropicana-vivo-2", "tropicana-vivo-3"]),
-    dict(id="skandalo", nombre="La Internacional Sonora Skandalo", logo="logos/skandalo.png", sub="Cumbia para bailar toda la noche",
-         foto="img/skandalo-vivo-2.jpg",
-         texto="Cumbia con mucha energía y un show pensado para que nadie se quede quieto. Habitués de las noches más convocantes "
-               "de Buenos Aires, como <b>La Paranoli</b>.",
-         integrantes=[],
-         videos=["skandalo-1", "skandalo-2"],
-         galeria=["skandalo-vivo-1", "skandalo-vivo-3"]),
-]
+# Los artistas viven en data/artistas.json (lo escribe el panel /admin a través de Supabase, o se edita a mano).
+ARTISTAS = json.loads((Path(__file__).parent / "data" / "artistas.json").read_text(encoding="utf-8"))
 
 # (icono, título, items, fotos [(archivo en equipos/, epígrafe)]) — al tocar la caja se abren las fotos
 EQUIPOS = [
@@ -76,35 +45,73 @@ def botones_wa(texto):
 # Dominio definitivo. Con DOMINIO_ACTIVO=False no se pone canonical (la web todavía vive en mazsoluciones.com.ar/sgrepresentaciones/)
 DOMINIO = "https://sgrepresentaciones.ar"
 DOMINIO_ACTIVO = False
-SLUG = {"palmeras": "los-palmeras", "xochilt": "xochilt", "tropicana": "sonora-tropicana", "skandalo": "sonora-skandalo"}
 GENEROS = "la movida tropical, la cumbia y el cuarteto"
+
+
+def esc(s):
+    return html.escape(s or "", quote=True)
+
+
+def md(s):
+    """Texto del panel → HTML seguro: escapa todo y convierte **negrita** y saltos de línea."""
+    s = esc(s)
+    s = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", s)
+    return "<br>".join(s.splitlines())
+
+
+def src(u, p=""):
+    """Rutas propias del repo llevan prefijo; las de internet (Supabase, etc.) van tal cual."""
+    return esc(u if u.startswith(("http://", "https://")) else p + u)
+
+
+def video_html(v, p=""):
+    u = v.get("url", "")
+    tipo = v.get("tipo", "archivo")
+    if tipo == "youtube" or "youtu" in u:
+        m = re.search(r"(?:v=|youtu\.be/|shorts/|embed/|live/)([\w-]{11})", u)
+        if not m:
+            return ""
+        vertical = " vertical" if "shorts/" in u else ""
+        return (f'<iframe class="emb{vertical}" src="https://www.youtube-nocookie.com/embed/{m.group(1)}" loading="lazy" '
+                'title="Video" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>')
+    if tipo == "instagram" or "instagram.com" in u:
+        m = re.search(r"instagram\.com/(?:[\w.]+/)?(reel|reels|p|tv)/([\w-]+)", u)
+        if not m:
+            return ""
+        kind = "reel" if m.group(1).startswith("reel") else m.group(1)
+        return f'<iframe class="emb ig" src="https://www.instagram.com/{kind}/{m.group(2)}/embed" loading="lazy" title="Video de Instagram" allowfullscreen></iframe>'
+    poster = f' poster="{src(v["poster"], p)}"' if v.get("poster") else ""
+    pre = "none" if poster else "metadata"
+    return f'<video controls preload="{pre}" playsinline{poster}><source src="{src(u, p)}" type="video/mp4"></video>'
 
 
 def artista(a, p="", h="h3"):
     """Tarjeta de un artista. p = prefijo de rutas ("" en la portada, "../" en la página del artista)."""
-    logo = f'<img src="{p}{a["logo"]}" alt="Logo de {a["nombre"]}" class="logo-art">' if a["logo"] else ""
+    nom = esc(a["nombre"])
+    logo = f'<img src="{src(a["logo"], p)}" alt="Logo de {nom}" class="logo-art">' if a.get("logo") else ""
     integ = ""
-    if a["integrantes"]:
+    if a.get("integrantes"):
         integ = "<h4>Integrantes</h4><ul class=\"integrantes\">" + "".join(
-            f"<li><b>{n}</b> — {r}</li>" for n, r in a["integrantes"]) + "</ul>"
+            f"<li><b>{esc(i['nombre'])}</b>" + (f" — {esc(i['rol'])}" if i.get("rol") else "") + "</li>"
+            for i in a["integrantes"] if i.get("nombre")) + "</ul>"
     vids = ""
-    if a["videos"]:
-        vids = "<h4>Videos</h4><div class=\"videos\">" + "".join(
-            f'<video controls preload="none" playsinline poster="{p}video/{v}.jpg"><source src="{p}video/{v}.mp4" type="video/mp4"></video>'
-            for v in a["videos"]) + "</div>"
+    hechos = [x for x in (video_html(v, p) for v in a.get("videos", [])) if x]
+    if hechos:
+        vids = "<h4>Videos</h4><div class=\"videos\">" + "".join(hechos) + "</div>"
     gal = ""
-    if a["galeria"]:
+    if a.get("galeria"):
         gal = "<h4>Fotos</h4><div class=\"galeria\">" + "".join(
-            f'<img src="{p}img/{g}.jpg" alt="{a["nombre"]} en vivo" loading="lazy">' for g in a["galeria"]) + "</div>"
-    ver = "" if p else f'<a class="verpag" href="{SLUG[a["id"]]}/">Ver la página de {a["nombre"]} ›</a>'
+            f'<img src="{src(g, p)}" alt="{nom} en vivo" loading="lazy">' for g in a["galeria"]) + "</div>"
+    foto = f'<div class="foto"><img src="{src(a["foto"], p)}" alt="{nom}" loading="lazy"></div>' if a.get("foto") else ""
+    ver = "" if p else f'<a class="verpag" href="{esc(a["slug"])}/">Ver la página de {nom} ›</a>'
     return f"""
-  <article class="artista" id="{a['id']}">
-    <div class="cab">{logo}<{h}>{'Contratar a ' if h == 'h1' else ''}{a['nombre']}</{h}><p class="sub">{a['sub']}</p></div>
-    <div class="foto"><img src="{p}{a['foto']}" alt="{a['nombre']}" loading="lazy"></div>
+  <article class="artista" id="{esc(a['slug'])}">
+    <div class="cab">{logo}<{h}>{'Contratar a ' if h == 'h1' else ''}{nom}</{h}><p class="sub">{md(a.get('sub', ''))}</p></div>
+    {foto}
     <div class="cuerpo">
-      <p>{a['texto']}</p>
+      <p>{md(a.get('texto', ''))}</p>
       {integ}{vids}{gal}
-      <div class="contratar"><p>Contratá a {a['nombre']}</p>{botones_wa(f"Hola, quiero contratar a {a['nombre']}")}</div>
+      <div class="contratar"><p>Contratá a {nom}</p>{botones_wa(f"Hola, quiero contratar a {a['nombre']}")}</div>
       {ver}
     </div>
   </article>"""
@@ -172,7 +179,8 @@ def contacto():
 
 
 def atajos(p=""):
-    return "".join(f'<a href="{p}{SLUG[a["id"]]}/"><img src="{p}{a["logo"]}" alt=""><span>{a["nombre"]}</span></a>' for a in ARTISTAS)
+    return "".join(f'<a href="{p}{esc(a["slug"])}/">' + (f'<img src="{src(a["logo"], p)}" alt="">' if a.get("logo") else "")
+                   + f'<span>{esc(a["nombre"])}</span></a>' for a in ARTISTAS)
 
 
 def esquema(ruta, extra=None):
@@ -184,7 +192,8 @@ def esquema(ruta, extra=None):
            "contactPoint": [{"@type": "ContactPoint", "telephone": "+" + n, "contactType": "sales", "name": nom,
                              "availableLanguage": "es"} for nom, n, _ in CONTACTOS]}
     datos = [org] + ([extra] if extra else [])
-    return "".join(f'<script type="application/ld+json">{json.dumps(d, ensure_ascii=False)}</script>' for d in datos)
+    seguro = lambda d: json.dumps(d, ensure_ascii=False).replace("</", "<\\/")  # que un nombre no pueda cerrar el <script>
+    return "".join('<script type="application/ld+json">' + seguro(d) + "</script>" for d in datos)
 
 
 def documento(titulo, desc, ruta, p, cuerpo, script="", extra_ld=None):
@@ -235,7 +244,7 @@ def portada():
         + "".join(f'<figure><img src="equipos/{f}" alt="{c}" loading="lazy"><figcaption>{c}</figcaption></figure>' for f, c in fs)
         + '</div><ul class="eqlista">' + "".join(f"<li>{x}</li>" for x in xs) + "</ul></dialog>"
         for k, (i, t, xs, fs) in enumerate(EQUIPOS))
-    nombres = ", ".join(a["nombre"] for a in ARTISTAS)
+    nombres = esc(", ".join(a["nombre"] for a in ARTISTAS))
     cuerpo = f"""
   <section class="hero" id="inicio">
     <div class="hero-txt">
@@ -284,9 +293,9 @@ document.querySelectorAll("dialog").forEach(d => {
 
 
 def pagina_artista(a):
-    n = a["nombre"]
-    otros = "".join(f'<a href="../{SLUG[o["id"]]}/"><img src="../{o["logo"]}" alt=""><span>{o["nombre"]}</span></a>'
-                    for o in ARTISTAS if o is not a)
+    n = esc(a["nombre"])
+    otros = "".join(f'<a href="../{esc(o["slug"])}/">' + (f'<img src="{src(o["logo"], "../")}" alt="">' if o.get("logo") else "")
+                    + f'<span>{esc(o["nombre"])}</span></a>' for o in ARTISTAS if o is not a)
     cuerpo = f"""
   <p class="volver"><a href="../#artistas">‹ Ver todos los artistas</a></p>
   {artista(a, "../", "h1")}
@@ -294,12 +303,13 @@ def pagina_artista(a):
   <h2 class="titulo">Otros artistas que representamos</h2>
   <section class="atajos tres" aria-label="Otros artistas">{otros}</section>
 {contacto()}"""
-    ld = {"@context": "https://schema.org", "@type": "MusicGroup", "name": n, "genre": ["Cumbia", "Tropical"],
-          "url": f"{DOMINIO}/{SLUG[a['id']]}/", "image": f"{DOMINIO}/{a['foto']}"}
+    ld = {"@context": "https://schema.org", "@type": "MusicGroup", "name": a["nombre"], "genre": ["Cumbia", "Tropical"],
+          "url": f"{DOMINIO}/{a['slug']}/",
+          "image": a["foto"] if a.get("foto", "").startswith("http") else f"{DOMINIO}/{a.get('foto', '')}"}
     return documento(
         f"Contratar a {n} para tu evento · SG Representaciones",
         f"Contratá a {n} para fiestas, boliches, clubes y eventos en Buenos Aires y todo el país. Videos, fotos e info del show. Escribinos por WhatsApp a SG Representaciones.",
-        f"{SLUG[a['id']]}/", "../", cuerpo, extra_ld=ld)
+        f"{a['slug']}/", "../", cuerpo, extra_ld=ld)
 
 
 FORM_JS = """<script>
@@ -339,12 +349,12 @@ def pagina_trabajo():
 aqui = Path(__file__).parent
 (aqui / "index.html").write_text(portada(), encoding="utf-8")
 for a in ARTISTAS:
-    d = aqui / SLUG[a["id"]]; d.mkdir(exist_ok=True)
+    d = aqui / a["slug"]; d.mkdir(exist_ok=True)
     (d / "index.html").write_text(pagina_artista(a), encoding="utf-8")
 (aqui / "trabajo").mkdir(exist_ok=True)
 (aqui / "trabajo" / "index.html").write_text(pagina_trabajo(), encoding="utf-8")
-rutas = [""] + [SLUG[a["id"]] + "/" for a in ARTISTAS]
+rutas = [""] + [a["slug"] + "/" for a in ARTISTAS]
 (aqui / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                   + "".join(f"  <url><loc>{DOMINIO}/{r}</loc></url>\n" for r in rutas) + "</urlset>\n", encoding="utf-8")
-(aqui / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {DOMINIO}/sitemap.xml\n", encoding="utf-8")
+(aqui / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /admin/\nSitemap: {DOMINIO}/sitemap.xml\n", encoding="utf-8")
 print("OK:", ", ".join(["index.html", "trabajo/index.html"] + [r + "index.html" for r in rutas[1:]]), "+ sitemap.xml + robots.txt")
