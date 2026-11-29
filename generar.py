@@ -146,8 +146,6 @@ def trabajo():
         <label>Localidad / barrio<input name="localidad" placeholder="Ej: Quilmes"></label>
       </div>
       <fieldset><legend>¿Qué sabés hacer? <small>(podés marcar varias)</small></legend><div class="chks">{tareas}</div></fieldset>
-      <label>¿Tenés auto, camioneta o carnet profesional?<select name="vehiculo"><option value="">—</option>
-        <option>Sí, tengo vehículo propio</option><option>Tengo carnet profesional</option><option>No</option></select></label>
       <label>Contanos tu experiencia<textarea name="experiencia" rows="4" placeholder="Dónde trabajaste, con qué bandas o equipos, hace cuánto…"></textarea></label>
       <p class="aviso-form" role="alert" hidden></p>
       <div class="botones">{envios}</div>
@@ -212,12 +210,13 @@ def documento(titulo, desc, ruta, p, cuerpo, script="", extra_ld=None):
 <body>
 <header class="top">
   <a href="{p or './'}" class="marca"><img src="{p}logos/sg.png" alt="SG Representaciones"><span>SG<br><small>Representaciones</small></span></a>
-  <nav><a href="{p}#artistas">Artistas</a><a href="{p}#sonido">Sonido</a><a href="{p}#nosotros">Nosotros</a><a href="{p}#contacto">Contacto</a><a href="{p}#trabajo">Trabajo</a></nav>
+  <nav><a href="{p}#artistas">Artistas</a><a href="{p}#sonido">Sonido</a><a href="{p}#nosotros">Nosotros</a><a href="{p}#contacto">Contacto</a></nav>
 </header>
 <main>
 {cuerpo}
 </main>
-<footer><img src="{p}logos/sg.png" alt=""><p>SG Representaciones · Contratación de artistas de {GENEROS} · Buenos Aires, Argentina</p></footer>
+<footer><img src="{p}logos/sg.png" alt=""><p>SG Representaciones · Contratación de artistas de {GENEROS} · Buenos Aires, Argentina</p>
+<p class="pie-link"><a href="{p}trabajo/">Trabajá con nosotros</a></p></footer>
 <div class="barra">{barra}</div>
 {script}
 </body>
@@ -270,36 +269,13 @@ def portada():
       <img src="img/oficina.jpg" alt="Oficina de SG Representaciones" loading="lazy">
     </div>
   </section>
-{contacto()}
-{trabajo()}"""
+{contacto()}"""
     script = """<script>
 document.querySelectorAll("[data-abrir]").forEach(b => b.onclick = () => document.getElementById(b.dataset.abrir).showModal());
 document.querySelectorAll("dialog").forEach(d => {
   d.querySelector("[data-cerrar]").onclick = () => d.close();
   d.onclick = e => { if (e.target === d) d.close(); };
 });
-const f = document.getElementById("form-trabajo");
-let num = "";
-f.querySelectorAll("[data-num]").forEach(b => b.onclick = () => num = b.dataset.num);
-f.onsubmit = e => {
-  e.preventDefault();
-  const v = n => (f.elements[n].value || "").trim();
-  const tareas = [...f.querySelectorAll("[name=tarea]:checked")].map(x => x.value);
-  const falta = [];
-  if (!v("nombre")) falta.push("tu nombre");
-  if (!v("edad")) falta.push("tu edad");
-  if (!v("zona")) falta.push("tu zona");
-  if (!tareas.length) falta.push("qué sabés hacer");
-  const aviso = f.querySelector(".aviso-form");
-  if (falta.length) { aviso.textContent = "Falta completar: " + falta.join(", ") + "."; aviso.hidden = false; aviso.scrollIntoView({block: "center"}); return; }
-  aviso.hidden = true;
-  const txt = ["Hola, vi la web de SG Representaciones y quiero trabajar con ustedes.", "",
-    "Nombre: " + v("nombre"), "Edad: " + v("edad"), "Zona: " + v("zona") + (v("localidad") ? " (" + v("localidad") + ")" : ""),
-    "Sé hacer: " + tareas.join(", ")]
-    .concat(v("vehiculo") ? ["Vehículo / carnet: " + v("vehiculo")] : [])
-    .concat(v("experiencia") ? ["Experiencia: " + v("experiencia")] : []).join("\\n");
-  window.open("https://wa.me/" + num + "?text=" + encodeURIComponent(txt), "_blank");
-};
 </script>"""
     return documento(
         "SG Representaciones · Contratación de artistas de cumbia, tropical y cuarteto",
@@ -326,13 +302,49 @@ def pagina_artista(a):
         f"{SLUG[a['id']]}/", "../", cuerpo, extra_ld=ld)
 
 
+FORM_JS = """<script>
+const f = document.getElementById("form-trabajo");
+let num = "";
+f.querySelectorAll("[data-num]").forEach(b => b.onclick = () => num = b.dataset.num);
+f.onsubmit = e => {
+  e.preventDefault();
+  const v = n => (f.elements[n].value || "").trim();
+  const tareas = [...f.querySelectorAll("[name=tarea]:checked")].map(x => x.value);
+  const falta = [];
+  if (!v("nombre")) falta.push("tu nombre");
+  if (!v("edad")) falta.push("tu edad");
+  if (!v("zona")) falta.push("tu zona");
+  if (!tareas.length) falta.push("qué sabés hacer");
+  const aviso = f.querySelector(".aviso-form");
+  if (falta.length) { aviso.textContent = "Falta completar: " + falta.join(", ") + "."; aviso.hidden = false; aviso.scrollIntoView({block: "center"}); return; }
+  aviso.hidden = true;
+  const txt = ["Hola, vi la web de SG Representaciones y quiero trabajar con ustedes.", "",
+    "Nombre: " + v("nombre"), "Edad: " + v("edad"), "Zona: " + v("zona") + (v("localidad") ? " (" + v("localidad") + ")" : ""),
+    "Sé hacer: " + tareas.join(", ")]
+    .concat(v("experiencia") ? ["Experiencia: " + v("experiencia")] : []).join("\\n");
+  window.open("https://wa.me/" + num + "?text=" + encodeURIComponent(txt), "_blank");
+};
+</script>"""
+
+
+def pagina_trabajo():
+    cuerpo = f"""
+  <p class="volver"><a href="../">‹ Volver al inicio</a></p>
+{trabajo()}"""
+    return documento("Trabajá con nosotros · SG Representaciones",
+                     "Buscamos gente para trabajos eventuales en eventos: transporte de bandas y equipos, armado y conexión de sonido, iluminación y más.",
+                     "trabajo/", "../", cuerpo, FORM_JS)
+
+
 aqui = Path(__file__).parent
 (aqui / "index.html").write_text(portada(), encoding="utf-8")
 for a in ARTISTAS:
     d = aqui / SLUG[a["id"]]; d.mkdir(exist_ok=True)
     (d / "index.html").write_text(pagina_artista(a), encoding="utf-8")
+(aqui / "trabajo").mkdir(exist_ok=True)
+(aqui / "trabajo" / "index.html").write_text(pagina_trabajo(), encoding="utf-8")
 rutas = [""] + [SLUG[a["id"]] + "/" for a in ARTISTAS]
 (aqui / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                   + "".join(f"  <url><loc>{DOMINIO}/{r}</loc></url>\n" for r in rutas) + "</urlset>\n", encoding="utf-8")
 (aqui / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {DOMINIO}/sitemap.xml\n", encoding="utf-8")
-print("OK:", ", ".join(["index.html"] + [r + "index.html" for r in rutas[1:]]), "+ sitemap.xml + robots.txt")
+print("OK:", ", ".join(["index.html", "trabajo/index.html"] + [r + "index.html" for r in rutas[1:]]), "+ sitemap.xml + robots.txt")

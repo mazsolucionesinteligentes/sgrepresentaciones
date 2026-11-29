@@ -164,3 +164,4 @@ button.equipo:hover,button.equipo:focus-visible{border-color:var(--oro);transfor
 .nota{margin:0;color:var(--txt2);font-size:16px}
 @media (max-width:760px){.campos,.chks{grid-template-columns:1fr}.form{padding:16px}.form .btn{width:100%}}
 @media (max-width:760px){nav a{font-size:15px;padding:6px 6px}}
+.pie-link{margin:6px 0 0;font-size:16px}.pie-link a{color:var(--txt2)}

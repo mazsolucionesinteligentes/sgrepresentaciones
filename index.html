@@ -18,7 +18,7 @@
 <body>
 <header class="top">
   <a href="./" class="marca"><img src="logos/sg.png" alt="SG Representaciones"><span>SG<br><small>Representaciones</small></span></a>
-  <nav><a href="#artistas">Artistas</a><a href="#sonido">Sonido</a><a href="#nosotros">Nosotros</a><a href="#contacto">Contacto</a><a href="#trabajo">Trabajo</a></nav>
+  <nav><a href="#artistas">Artistas</a><a href="#sonido">Sonido</a><a href="#nosotros">Nosotros</a><a href="#contacto">Contacto</a></nav>
 </header>
 <main>
 
@@ -108,29 +108,9 @@
       <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>
       Seguinos en Instagram: <b>@sg_representaciones_</b></a>
   </section>
-
-  <section class="bloque trabajo" id="trabajo">
-    <h2 class="titulo">Trabajá con nosotros</h2>
-    <p class="lead">¿Buscás trabajo eventual? Si sabés de <b>transporte de bandas o de equipos</b>, <b>armado y conexión de sonido</b>
-      o cualquier cosa relacionada con <b>bandas, sonido, equipamiento y eventos</b>, dejanos tus datos y te contactamos.</p>
-    <form id="form-trabajo" class="form" novalidate>
-      <div class="campos">
-        <label>Nombre y apellido<input name="nombre" required autocomplete="name"></label>
-        <label>Edad<input name="edad" type="number" min="16" max="90" inputmode="numeric" required></label>
-        <label>Zona donde vivís<select name="zona" required><option value="">Elegí una opción</option><option>CABA</option><option>Zona norte</option><option>Zona sur</option><option>Zona oeste</option><option>Otra provincia</option></select></label>
-        <label>Localidad / barrio<input name="localidad" placeholder="Ej: Quilmes"></label>
-      </div>
-      <fieldset><legend>¿Qué sabés hacer? <small>(podés marcar varias)</small></legend><div class="chks"><label class="chk"><input type="checkbox" name="tarea" value="Transporte de bandas (chofer)"> Transporte de bandas (chofer)</label><label class="chk"><input type="checkbox" name="tarea" value="Carga y transporte de equipos"> Carga y transporte de equipos</label><label class="chk"><input type="checkbox" name="tarea" value="Armado y conexión de sonido"> Armado y conexión de sonido</label><label class="chk"><input type="checkbox" name="tarea" value="Operación de consola / sonidista"> Operación de consola / sonidista</label><label class="chk"><input type="checkbox" name="tarea" value="Iluminación"> Iluminación</label><label class="chk"><input type="checkbox" name="tarea" value="Pantallas LED"> Pantallas LED</label><label class="chk"><input type="checkbox" name="tarea" value="DJ"> DJ</label><label class="chk"><input type="checkbox" name="tarea" value="Escenarios y estructuras"> Escenarios y estructuras</label><label class="chk"><input type="checkbox" name="tarea" value="Producción y organización de eventos"> Producción y organización de eventos</label><label class="chk"><input type="checkbox" name="tarea" value="Seguridad / logística en eventos"> Seguridad / logística en eventos</label></div></fieldset>
-      <label>¿Tenés auto, camioneta o carnet profesional?<select name="vehiculo"><option value="">—</option>
-        <option>Sí, tengo vehículo propio</option><option>Tengo carnet profesional</option><option>No</option></select></label>
-      <label>Contanos tu experiencia<textarea name="experiencia" rows="4" placeholder="Dónde trabajaste, con qué bandas o equipos, hace cuánto…"></textarea></label>
-      <p class="aviso-form" role="alert" hidden></p>
-      <div class="botones"><button type="submit" class="btn wa" data-num="5491150374720">Enviar a Alejo por WhatsApp</button><button type="submit" class="btn wa" data-num="5491155862649">Enviar a Sergio por WhatsApp</button></div>
-      <p class="nota">Al tocar el botón se abre WhatsApp con tus datos ya escritos: solo tenés que tocar enviar.</p>
-    </form>
-  </section>
 </main>
-<footer><img src="logos/sg.png" alt=""><p>SG Representaciones · Contratación de artistas de la movida tropical, la cumbia y el cuarteto · Buenos Aires, Argentina</p></footer>
+<footer><img src="logos/sg.png" alt=""><p>SG Representaciones · Contratación de artistas de la movida tropical, la cumbia y el cuarteto · Buenos Aires, Argentina</p>
+<p class="pie-link"><a href="trabajo/">Trabajá con nosotros</a></p></footer>
 <div class="barra"><a href="https://wa.me/5491150374720" target="_blank" rel="noopener">WhatsApp Alejo</a><a href="https://wa.me/5491155862649" target="_blank" rel="noopener">WhatsApp Sergio</a></div>
 <script>
 document.querySelectorAll("[data-abrir]").forEach(b => b.onclick = () => document.getElementById(b.dataset.abrir).showModal());
@@ -138,28 +118,6 @@ document.querySelectorAll("dialog").forEach(d => {
   d.querySelector("[data-cerrar]").onclick = () => d.close();
   d.onclick = e => { if (e.target === d) d.close(); };
 });
-const f = document.getElementById("form-trabajo");
-let num = "";
-f.querySelectorAll("[data-num]").forEach(b => b.onclick = () => num = b.dataset.num);
-f.onsubmit = e => {
-  e.preventDefault();
-  const v = n => (f.elements[n].value || "").trim();
-  const tareas = [...f.querySelectorAll("[name=tarea]:checked")].map(x => x.value);
-  const falta = [];
-  if (!v("nombre")) falta.push("tu nombre");
-  if (!v("edad")) falta.push("tu edad");
-  if (!v("zona")) falta.push("tu zona");
-  if (!tareas.length) falta.push("qué sabés hacer");
-  const aviso = f.querySelector(".aviso-form");
-  if (falta.length) { aviso.textContent = "Falta completar: " + falta.join(", ") + "."; aviso.hidden = false; aviso.scrollIntoView({block: "center"}); return; }
-  aviso.hidden = true;
-  const txt = ["Hola, vi la web de SG Representaciones y quiero trabajar con ustedes.", "",
-    "Nombre: " + v("nombre"), "Edad: " + v("edad"), "Zona: " + v("zona") + (v("localidad") ? " (" + v("localidad") + ")" : ""),
-    "Sé hacer: " + tareas.join(", ")]
-    .concat(v("vehiculo") ? ["Vehículo / carnet: " + v("vehiculo")] : [])
-    .concat(v("experiencia") ? ["Experiencia: " + v("experiencia")] : []).join("\n");
-  window.open("https://wa.me/" + num + "?text=" + encodeURIComponent(txt), "_blank");
-};
 </script>
 </body>
 </html>
