@@ -73,8 +73,16 @@ def botones_wa(texto):
                    for nom, n, _ in CONTACTOS)
 
 
-def artista(a):
-    logo = f'<img src="{a["logo"]}" alt="{a["nombre"]}" class="logo-art">' if a["logo"] else ""
+# Dominio definitivo. Con DOMINIO_ACTIVO=False no se pone canonical (la web todavía vive en mazsoluciones.com.ar/sgrepresentaciones/)
+DOMINIO = "https://sgrepresentaciones.ar"
+DOMINIO_ACTIVO = False
+SLUG = {"palmeras": "los-palmeras", "xochilt": "xochilt", "tropicana": "sonora-tropicana", "skandalo": "sonora-skandalo"}
+GENEROS = "la movida tropical, la cumbia y el cuarteto"
+
+
+def artista(a, p="", h="h3"):
+    """Tarjeta de un artista. p = prefijo de rutas ("" en la portada, "../" en la página del artista)."""
+    logo = f'<img src="{p}{a["logo"]}" alt="Logo de {a["nombre"]}" class="logo-art">' if a["logo"] else ""
     integ = ""
     if a["integrantes"]:
         integ = "<h4>Integrantes</h4><ul class=\"integrantes\">" + "".join(
@@ -82,26 +90,107 @@ def artista(a):
     vids = ""
     if a["videos"]:
         vids = "<h4>Videos</h4><div class=\"videos\">" + "".join(
-            f'<video controls preload="none" playsinline poster="video/{v}.jpg"><source src="video/{v}.mp4" type="video/mp4"></video>'
+            f'<video controls preload="none" playsinline poster="{p}video/{v}.jpg"><source src="{p}video/{v}.mp4" type="video/mp4"></video>'
             for v in a["videos"]) + "</div>"
     gal = ""
     if a["galeria"]:
         gal = "<h4>Fotos</h4><div class=\"galeria\">" + "".join(
-            f'<img src="img/{g}.jpg" alt="{a["nombre"]}" loading="lazy">' for g in a["galeria"]) + "</div>"
+            f'<img src="{p}img/{g}.jpg" alt="{a["nombre"]} en vivo" loading="lazy">' for g in a["galeria"]) + "</div>"
+    ver = "" if p else f'<a class="verpag" href="{SLUG[a["id"]]}/">Ver la página de {a["nombre"]} ›</a>'
     return f"""
   <article class="artista" id="{a['id']}">
-    <div class="cab">{logo}<h3>{a['nombre']}</h3><p class="sub">{a['sub']}</p></div>
-    <div class="foto"><img src="{a['foto']}" alt="{a['nombre']}" loading="lazy"></div>
+    <div class="cab">{logo}<{h}>{'Contratar a ' if h == 'h1' else ''}{a['nombre']}</{h}><p class="sub">{a['sub']}</p></div>
+    <div class="foto"><img src="{p}{a['foto']}" alt="{a['nombre']}" loading="lazy"></div>
     <div class="cuerpo">
       <p>{a['texto']}</p>
       {integ}{vids}{gal}
       <div class="contratar"><p>Contratá a {a['nombre']}</p>{botones_wa(f"Hola, quiero contratar a {a['nombre']}")}</div>
+      {ver}
     </div>
   </article>"""
 
 
-def pagina():
-    atajos = "".join(f'<a href="#{a["id"]}"><img src="{a["logo"]}" alt=""><span>{a["nombre"]}</span></a>' for a in ARTISTAS)
+def cualquiera():
+    """Aviso de arriba de todo: conseguimos casi cualquier artista (sin nombrar a nadie)."""
+    return f"""
+  <section class="todos" aria-label="Contratá cualquier artista">
+    <p class="kicker">¿Buscás otro artista?</p>
+    <h2>Te conseguimos casi cualquier artista de {GENEROS}</h2>
+    <p>Además de nuestra cartelera, tenemos <b>contacto directo con los grupos más convocantes del país</b>. Decinos a quién querés para tu fiesta, boliche, club o evento, y nosotros nos encargamos de todo.</p>
+    <div class="botones">{botones_wa("Hola, quiero contratar a este artista: ")}</div>
+  </section>"""
+
+
+def tarjetas_contacto():
+    return "".join(f'<div class="tarjeta"><h3>{nom}</h3><p class="numero">{vis}</p>'
+                   f'<a class="btn wa" href="{wa(n)}" target="_blank" rel="noopener">WhatsApp</a></div>'
+                   for nom, n, vis in CONTACTOS)
+
+
+def contacto():
+    return f"""
+  <section class="bloque contacto" id="contacto">
+    <h2 class="titulo">Contacto</h2>
+    <div class="tarjetas">{tarjetas_contacto()}</div>
+    <a class="insta" href="https://www.instagram.com/{INSTAGRAM}/" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>
+      Seguinos en Instagram: <b>@{INSTAGRAM}</b></a>
+  </section>"""
+
+
+def atajos(p=""):
+    return "".join(f'<a href="{p}{SLUG[a["id"]]}/"><img src="{p}{a["logo"]}" alt=""><span>{a["nombre"]}</span></a>' for a in ARTISTAS)
+
+
+def esquema(ruta, extra=None):
+    import json
+    org = {"@context": "https://schema.org", "@type": "Organization", "name": "SG Representaciones",
+           "url": DOMINIO + "/", "logo": DOMINIO + "/logos/sg.png",
+           "description": f"Representación y contratación de artistas de {GENEROS}. Alquiler de sonido, pantallas LED y DJ.",
+           "areaServed": "Argentina", "sameAs": [f"https://www.instagram.com/{INSTAGRAM}/"],
+           "contactPoint": [{"@type": "ContactPoint", "telephone": "+" + n, "contactType": "sales", "name": nom,
+                             "availableLanguage": "es"} for nom, n, _ in CONTACTOS]}
+    datos = [org] + ([extra] if extra else [])
+    return "".join(f'<script type="application/ld+json">{json.dumps(d, ensure_ascii=False)}</script>' for d in datos)
+
+
+def documento(titulo, desc, ruta, p, cuerpo, script="", extra_ld=None):
+    canon = f'<link rel="canonical" href="{DOMINIO}/{ruta}">' if DOMINIO_ACTIVO else ""
+    barra = "".join(f'<a href="{wa(n)}" target="_blank" rel="noopener">WhatsApp {nom}</a>' for nom, n, _ in CONTACTOS)
+    return f"""<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{titulo}</title>
+<meta name="description" content="{desc}">
+{canon}
+<meta property="og:type" content="website">
+<meta property="og:title" content="{titulo}">
+<meta property="og:description" content="{desc}">
+<meta property="og:image" content="{DOMINIO}/logos/sg.png">
+<meta property="og:locale" content="es_AR">
+<link rel="icon" href="{p}logos/favicon.png">
+<link rel="stylesheet" href="{p}estilo.css">
+{esquema(ruta, extra_ld)}
+</head>
+<body>
+<header class="top">
+  <a href="{p or './'}" class="marca"><img src="{p}logos/sg.png" alt="SG Representaciones"><span>SG<br><small>Representaciones</small></span></a>
+  <nav><a href="{p}#artistas">Artistas</a><a href="{p}#sonido">Sonido</a><a href="{p}#nosotros">Nosotros</a><a href="{p}#contacto">Contacto</a></nav>
+</header>
+<main>
+{cuerpo}
+</main>
+<footer><img src="{p}logos/sg.png" alt=""><p>SG Representaciones · Contratación de artistas de {GENEROS} · Buenos Aires, Argentina</p></footer>
+<div class="barra">{barra}</div>
+{script}
+</body>
+</html>
+"""
+
+
+def portada():
     equipos = "".join(
         (f'<div class="equipo"><span class="ico">{i}</span><h3>{t}</h3><ul>' + "".join(f"<li>{x}</li>" for x in xs) + "</ul></div>")
         if not fs else
@@ -112,42 +201,21 @@ def pagina():
         + "".join(f'<figure><img src="equipos/{f}" alt="{c}" loading="lazy"><figcaption>{c}</figcaption></figure>' for f, c in fs)
         + '</div><ul class="eqlista">' + "".join(f"<li>{x}</li>" for x in xs) + "</ul></dialog>"
         for k, (i, t, xs, fs) in enumerate(EQUIPOS))
-    tarjetas = "".join(f'<div class="tarjeta"><h3>{nom}</h3><p class="numero">{vis}</p>'
-                       f'<a class="btn wa" href="{wa(n)}" target="_blank" rel="noopener">WhatsApp</a></div>'
-                       for nom, n, vis in CONTACTOS)
-    barra = "".join(f'<a href="{wa(n)}" target="_blank" rel="noopener">WhatsApp {nom}</a>' for nom, n, _ in CONTACTOS)
-    return f"""<!doctype html>
-<html lang="es">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SG Representaciones · Contratación de artistas y alquiler de sonido</title>
-<meta name="description" content="SG Representaciones: más de 20 años en el rubro artístico. Contratación de {', '.join(a['nombre'] for a in ARTISTAS)}. Alquiler de sonido, pantallas LED y DJ.">
-<meta property="og:title" content="SG Representaciones">
-<meta property="og:description" content="Contratación de artistas y alquiler de sonido. WhatsApp: {' / '.join(v for _, _, v in CONTACTOS)}">
-<meta property="og:image" content="logos/sg.png">
-<link rel="icon" href="logos/favicon.png">
-<link rel="stylesheet" href="estilo.css">
-</head>
-<body>
-<header class="top">
-  <a href="#inicio" class="marca"><img src="logos/sg.png" alt="SG Representaciones"><span>SG<br><small>Representaciones</small></span></a>
-  <nav><a href="#artistas">Artistas</a><a href="#sonido">Sonido</a><a href="#nosotros">Nosotros</a><a href="#contacto">Contacto</a></nav>
-</header>
-<main>
+    nombres = ", ".join(a["nombre"] for a in ARTISTAS)
+    cuerpo = f"""{cualquiera()}
   <section class="hero" id="inicio">
     <div class="hero-txt">
       <p class="kicker">Más de 20 años en el rubro artístico</p>
       <h1>Contratá a los mejores artistas para tu evento</h1>
-      <p class="lead">Representamos grupos de Argentina, México e internacionales. Shows en todo Buenos Aires y en el resto del país.</p>
+      <p class="lead">Representamos grupos de cumbia, tropical y cuarteto de Argentina, México e internacionales. Shows en todo Buenos Aires y en el resto del país.</p>
       <div class="botones">{botones_wa("Hola, quiero consultar por un show")}</div>
     </div>
     <img class="hero-logo" src="logos/sg.png" alt="">
   </section>
-  <section class="atajos" aria-label="Nuestros artistas">{atajos}</section>
+  <section class="atajos" aria-label="Nuestros artistas">{atajos()}</section>
   <h2 class="titulo" id="artistas">Nuestros artistas</h2>
   {''.join(artista(a) for a in ARTISTAS)}
-  <p class="mas">¿Buscás otro grupo? Representamos muchos artistas más. <a href="#contacto">Consultanos</a>.</p>
+  <p class="mas">¿Buscás otro grupo de {GENEROS}? Te lo conseguimos. <a href="#contacto">Consultanos</a>.</p>
 
   <section class="bloque" id="sonido">
     <h2 class="titulo">Alquiler de sonido, pantallas y DJ</h2>
@@ -164,31 +232,49 @@ def pagina():
         <p>Representamos artistas de <b>Argentina, México y de todo el ámbito internacional</b>.</p>
         <p><b>¿Dónde trabajamos?</b> En todo Buenos Aires: zona norte, zona sur y zona oeste. Y también viajamos a otras provincias.</p>
       </div>
-      <img src="img/oficina.jpg" alt="Nuestra oficina" loading="lazy">
+      <img src="img/oficina.jpg" alt="Oficina de SG Representaciones" loading="lazy">
     </div>
   </section>
-
-  <section class="bloque contacto" id="contacto">
-    <h2 class="titulo">Contacto</h2>
-    <div class="tarjetas">{tarjetas}</div>
-    <a class="insta" href="https://www.instagram.com/{INSTAGRAM}/" target="_blank" rel="noopener">
-      <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>
-      Seguinos en Instagram: <b>@{INSTAGRAM}</b></a>
-  </section>
-</main>
-<footer><img src="logos/sg.png" alt=""><p>SG Representaciones · Buenos Aires, Argentina</p></footer>
-<div class="barra">{barra}</div>
-<script>
+{contacto()}"""
+    script = """<script>
 document.querySelectorAll("[data-abrir]").forEach(b => b.onclick = () => document.getElementById(b.dataset.abrir).showModal());
-document.querySelectorAll("dialog").forEach(d => {{
+document.querySelectorAll("dialog").forEach(d => {
   d.querySelector("[data-cerrar]").onclick = () => d.close();
-  d.onclick = e => {{ if (e.target === d) d.close(); }};
-}});
-</script>
-</body>
-</html>
-"""
+  d.onclick = e => { if (e.target === d) d.close(); };
+});
+</script>"""
+    return documento(
+        "SG Representaciones · Contratación de artistas de cumbia, tropical y cuarteto",
+        f"Contratá artistas de {GENEROS} para tu evento: {nombres} y muchos más. Más de 20 años en el rubro. Alquiler de sonido, pantallas LED y DJ en Buenos Aires.",
+        "", "", cuerpo, script)
 
 
-Path(__file__).with_name("index.html").write_text(pagina(), encoding="utf-8")
-print("index.html OK")
+def pagina_artista(a):
+    n = a["nombre"]
+    otros = "".join(f'<a href="../{SLUG[o["id"]]}/"><img src="../{o["logo"]}" alt=""><span>{o["nombre"]}</span></a>'
+                    for o in ARTISTAS if o is not a)
+    cuerpo = f"""
+  <p class="volver"><a href="../#artistas">‹ Ver todos los artistas</a></p>
+  {artista(a, "../", "h1")}
+  {cualquiera()}
+  <h2 class="titulo">Otros artistas que representamos</h2>
+  <section class="atajos tres" aria-label="Otros artistas">{otros}</section>
+{contacto()}"""
+    ld = {"@context": "https://schema.org", "@type": "MusicGroup", "name": n, "genre": ["Cumbia", "Tropical"],
+          "url": f"{DOMINIO}/{SLUG[a['id']]}/", "image": f"{DOMINIO}/{a['foto']}"}
+    return documento(
+        f"Contratar a {n} para tu evento · SG Representaciones",
+        f"Contratá a {n} para fiestas, boliches, clubes y eventos en Buenos Aires y todo el país. Videos, fotos e info del show. Escribinos por WhatsApp a SG Representaciones.",
+        f"{SLUG[a['id']]}/", "../", cuerpo, extra_ld=ld)
+
+
+aqui = Path(__file__).parent
+(aqui / "index.html").write_text(portada(), encoding="utf-8")
+for a in ARTISTAS:
+    d = aqui / SLUG[a["id"]]; d.mkdir(exist_ok=True)
+    (d / "index.html").write_text(pagina_artista(a), encoding="utf-8")
+rutas = [""] + [SLUG[a["id"]] + "/" for a in ARTISTAS]
+(aqui / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                                  + "".join(f"  <url><loc>{DOMINIO}/{r}</loc></url>\n" for r in rutas) + "</urlset>\n", encoding="utf-8")
+(aqui / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {DOMINIO}/sitemap.xml\n", encoding="utf-8")
+print("OK:", ", ".join(["index.html"] + [r + "index.html" for r in rutas[1:]]), "+ sitemap.xml + robots.txt")
