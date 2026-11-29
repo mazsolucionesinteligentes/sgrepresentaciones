@@ -15,6 +15,11 @@ create table if not exists public.artistas (
   actualizado timestamptz not null default now()
 );
 
+-- el proyecto no da acceso automático a tablas nuevas: lo damos explícito (RLS decide qué filas)
+grant usage on schema public to anon, authenticated;
+grant select on public.artistas to anon;
+grant select, insert, update, delete on public.artistas to authenticated;
+
 alter table public.artistas enable row level security;
 drop policy if exists "publico lee visibles" on public.artistas;
 create policy "publico lee visibles" on public.artistas for select using (visible or auth.role() = 'authenticated');

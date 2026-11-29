@@ -8,41 +8,41 @@
   "foto": "img/palmeras-estudio-1.jpg",
   "integrantes": [
    {
-    "nombre": "Marcos Camino (h)",
-    "rol": "acordeón y dirección musical"
+    "rol": "acordeón y dirección musical",
+    "nombre": "Marcos Camino (h)"
    },
    {
-    "nombre": "Pablo López",
-    "rol": "voz"
+    "rol": "voz",
+    "nombre": "Pablo López"
    },
    {
-    "nombre": "Lucas Delfratte",
-    "rol": "voz"
+    "rol": "voz",
+    "nombre": "Lucas Delfratte"
    },
    {
-    "nombre": "Exequiel Enrique, Gustavo Martínez, Darien Jorge Grenon y Silvio Medina",
-    "rol": "músicos"
+    "rol": "músicos",
+    "nombre": "Exequiel Enrique, Gustavo Martínez, Darien Jorge Grenon y Silvio Medina"
    }
   ],
   "videos": [
    {
-    "tipo": "archivo",
     "url": "video/palmeras-1.mp4",
+    "tipo": "archivo",
     "poster": "video/palmeras-1.jpg"
    },
    {
-    "tipo": "archivo",
     "url": "video/palmeras-2.mp4",
+    "tipo": "archivo",
     "poster": "video/palmeras-2.jpg"
    },
    {
-    "tipo": "archivo",
     "url": "video/palmeras-3.mp4",
+    "tipo": "archivo",
     "poster": "video/palmeras-3.jpg"
    },
    {
-    "tipo": "archivo",
     "url": "video/palmeras-publico.mp4",
+    "tipo": "archivo",
     "poster": "video/palmeras-publico.jpg"
    }
   ],
@@ -64,14 +64,14 @@
   "foto": "img/xochilt-1.jpg",
   "integrantes": [
    {
-    "nombre": "Xóchilt Mejía",
-    "rol": "voz, junto a su banda en vivo"
+    "rol": "voz, junto a su banda en vivo",
+    "nombre": "Xóchilt Mejía"
    }
   ],
   "videos": [
    {
-    "tipo": "archivo",
     "url": "video/xochilt-1.mp4",
+    "tipo": "archivo",
     "poster": "video/xochilt-1.jpg"
    }
   ],
@@ -92,24 +92,24 @@
   "foto": "img/tropicana-portada.jpg",
   "integrantes": [
    {
-    "nombre": "Benetia",
-    "rol": "voz principal"
+    "rol": "voz principal",
+    "nombre": "Benetia"
    }
   ],
   "videos": [
    {
-    "tipo": "archivo",
     "url": "video/tropicana-1.mp4",
+    "tipo": "archivo",
     "poster": "video/tropicana-1.jpg"
    },
    {
-    "tipo": "archivo",
     "url": "video/tropicana-2.mp4",
+    "tipo": "archivo",
     "poster": "video/tropicana-2.jpg"
    },
    {
-    "tipo": "archivo",
     "url": "video/tropicana-3.mp4",
+    "tipo": "archivo",
     "poster": "video/tropicana-3.jpg"
    }
   ],
@@ -131,13 +131,13 @@
   "integrantes": [],
   "videos": [
    {
-    "tipo": "archivo",
     "url": "video/skandalo-1.mp4",
+    "tipo": "archivo",
     "poster": "video/skandalo-1.jpg"
    },
    {
-    "tipo": "archivo",
     "url": "video/skandalo-2.mp4",
+    "tipo": "archivo",
     "poster": "video/skandalo-2.jpg"
    }
   ],
