@@ -23,11 +23,12 @@ ARTISTAS = [
          integrantes=[("Xóchilt Mejía", "voz, junto a su banda en vivo")],
          videos=["xochilt-1"],
          galeria=["xochilt-2", "xochilt-3", "xochilt-4"]),
-    dict(id="tropicana", nombre="Sonora Tropicana", logo="logos/tropicana.png", sub="Música tropical desde Medellín, Colombia",
-         foto="img/tropicana-grupo.jpg",
-         texto="Orquesta de música tropical nacida en <b>Medellín, Colombia, en 1989</b>. Cumbia, merengue y ritmos del Caribe "
-               "con una poderosa sección de vientos. Hacen bailar a todos en las fiestas más grandes, como <b>La Paranoli</b>.",
-         integrantes=[],
+    dict(id="tropicana", nombre="Sonora Tropicana", logo="logos/tropicana.png", sub="Con la voz de Benetia · 20 años de gira en Argentina",
+         foto="img/tropicana-portada.jpg",
+         texto="Orquesta de música tropical nacida en <b>Medellín, Colombia</b>, liderada por la voz inconfundible de <b>Benetia</b>. "
+               "Cumbia, merengue y ritmos del Caribe con una poderosa sección de vientos. <b>Celebrando 20 años de gira en Argentina</b>, "
+               "hacen bailar a todos en las fiestas más grandes, como <b>La Paranoli</b>.",
+         integrantes=[("Benetia", "voz principal")],
          videos=["tropicana-1", "tropicana-2", "tropicana-3"],
          galeria=["tropicana-vivo-1", "tropicana-vivo-2", "tropicana-vivo-3"]),
     dict(id="skandalo", nombre="La Internacional Sonora Skandalo", logo="logos/skandalo.png", sub="Cumbia para bailar toda la noche",
