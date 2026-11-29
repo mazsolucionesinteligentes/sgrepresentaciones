@@ -121,6 +121,41 @@ def cualquiera():
   </section>"""
 
 
+TAREAS = ["Transporte de bandas (chofer)", "Carga y transporte de equipos", "Armado y conexión de sonido",
+          "Operación de consola / sonidista", "Iluminación", "Pantallas LED", "DJ", "Escenarios y estructuras",
+          "Producción y organización de eventos", "Seguridad / logística en eventos"]
+ZONAS = ["CABA", "Zona norte", "Zona sur", "Zona oeste", "Otra provincia"]
+
+
+def trabajo():
+    """Formulario 'Trabajá con nosotros': no guarda nada, arma un mensaje y lo abre en WhatsApp."""
+    tareas = "".join(f'<label class="chk"><input type="checkbox" name="tarea" value="{x}"> {x}</label>' for x in TAREAS)
+    zonas = "".join(f'<option>{z}</option>' for z in ZONAS)
+    envios = "".join(f'<button type="submit" class="btn wa" data-num="{n}">Enviar a {nom} por WhatsApp</button>'
+                     for nom, n, _ in CONTACTOS)
+    return f"""
+  <section class="bloque trabajo" id="trabajo">
+    <h2 class="titulo">Trabajá con nosotros</h2>
+    <p class="lead">¿Buscás trabajo eventual? Si sabés de <b>transporte de bandas o de equipos</b>, <b>armado y conexión de sonido</b>
+      o cualquier cosa relacionada con <b>bandas, sonido, equipamiento y eventos</b>, dejanos tus datos y te contactamos.</p>
+    <form id="form-trabajo" class="form" novalidate>
+      <div class="campos">
+        <label>Nombre y apellido<input name="nombre" required autocomplete="name"></label>
+        <label>Edad<input name="edad" type="number" min="16" max="90" inputmode="numeric" required></label>
+        <label>Zona donde vivís<select name="zona" required><option value="">Elegí una opción</option>{zonas}</select></label>
+        <label>Localidad / barrio<input name="localidad" placeholder="Ej: Quilmes"></label>
+      </div>
+      <fieldset><legend>¿Qué sabés hacer? <small>(podés marcar varias)</small></legend><div class="chks">{tareas}</div></fieldset>
+      <label>¿Tenés auto, camioneta o carnet profesional?<select name="vehiculo"><option value="">—</option>
+        <option>Sí, tengo vehículo propio</option><option>Tengo carnet profesional</option><option>No</option></select></label>
+      <label>Contanos tu experiencia<textarea name="experiencia" rows="4" placeholder="Dónde trabajaste, con qué bandas o equipos, hace cuánto…"></textarea></label>
+      <p class="aviso-form" role="alert" hidden></p>
+      <div class="botones">{envios}</div>
+      <p class="nota">Al tocar el botón se abre WhatsApp con tus datos ya escritos: solo tenés que tocar enviar.</p>
+    </form>
+  </section>"""
+
+
 def tarjetas_contacto():
     return "".join(f'<div class="tarjeta"><h3>{nom}</h3><p class="numero">{vis}</p>'
                    f'<a class="btn wa" href="{wa(n)}" target="_blank" rel="noopener">WhatsApp</a></div>'
@@ -177,7 +212,7 @@ def documento(titulo, desc, ruta, p, cuerpo, script="", extra_ld=None):
 <body>
 <header class="top">
   <a href="{p or './'}" class="marca"><img src="{p}logos/sg.png" alt="SG Representaciones"><span>SG<br><small>Representaciones</small></span></a>
-  <nav><a href="{p}#artistas">Artistas</a><a href="{p}#sonido">Sonido</a><a href="{p}#nosotros">Nosotros</a><a href="{p}#contacto">Contacto</a></nav>
+  <nav><a href="{p}#artistas">Artistas</a><a href="{p}#sonido">Sonido</a><a href="{p}#nosotros">Nosotros</a><a href="{p}#contacto">Contacto</a><a href="{p}#trabajo">Trabajo</a></nav>
 </header>
 <main>
 {cuerpo}
@@ -235,13 +270,36 @@ def portada():
       <img src="img/oficina.jpg" alt="Oficina de SG Representaciones" loading="lazy">
     </div>
   </section>
-{contacto()}"""
+{contacto()}
+{trabajo()}"""
     script = """<script>
 document.querySelectorAll("[data-abrir]").forEach(b => b.onclick = () => document.getElementById(b.dataset.abrir).showModal());
 document.querySelectorAll("dialog").forEach(d => {
   d.querySelector("[data-cerrar]").onclick = () => d.close();
   d.onclick = e => { if (e.target === d) d.close(); };
 });
+const f = document.getElementById("form-trabajo");
+let num = "";
+f.querySelectorAll("[data-num]").forEach(b => b.onclick = () => num = b.dataset.num);
+f.onsubmit = e => {
+  e.preventDefault();
+  const v = n => (f.elements[n].value || "").trim();
+  const tareas = [...f.querySelectorAll("[name=tarea]:checked")].map(x => x.value);
+  const falta = [];
+  if (!v("nombre")) falta.push("tu nombre");
+  if (!v("edad")) falta.push("tu edad");
+  if (!v("zona")) falta.push("tu zona");
+  if (!tareas.length) falta.push("qué sabés hacer");
+  const aviso = f.querySelector(".aviso-form");
+  if (falta.length) { aviso.textContent = "Falta completar: " + falta.join(", ") + "."; aviso.hidden = false; aviso.scrollIntoView({block: "center"}); return; }
+  aviso.hidden = true;
+  const txt = ["Hola, vi la web de SG Representaciones y quiero trabajar con ustedes.", "",
+    "Nombre: " + v("nombre"), "Edad: " + v("edad"), "Zona: " + v("zona") + (v("localidad") ? " (" + v("localidad") + ")" : ""),
+    "Sé hacer: " + tareas.join(", ")]
+    .concat(v("vehiculo") ? ["Vehículo / carnet: " + v("vehiculo")] : [])
+    .concat(v("experiencia") ? ["Experiencia: " + v("experiencia")] : []).join("\\n");
+  window.open("https://wa.me/" + num + "?text=" + encodeURIComponent(txt), "_blank");
+};
 </script>"""
     return documento(
         "SG Representaciones · Contratación de artistas de cumbia, tropical y cuarteto",
