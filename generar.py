@@ -44,7 +44,7 @@ def botones_wa(texto):
 
 # Dominio definitivo. Con DOMINIO_ACTIVO=False no se pone canonical (la web todavía vive en mazsoluciones.com.ar/sgrepresentaciones/)
 DOMINIO = "https://sgrepresentaciones.ar"
-DOMINIO_ACTIVO = False
+DOMINIO_ACTIVO = True
 GENEROS = "la movida tropical, la cumbia y el cuarteto"
 
 
