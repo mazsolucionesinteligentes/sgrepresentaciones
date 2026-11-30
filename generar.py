@@ -215,7 +215,10 @@ def documento(titulo, desc, ruta, p, cuerpo, script="", extra_ld=None):
 <meta property="og:description" content="{desc}">
 <meta property="og:image" content="{DOMINIO}/logos/sg.png">
 <meta property="og:locale" content="es_AR">
-<link rel="icon" href="{p}logos/favicon.png">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="192x192" href="{p}logos/favicon-192.png">
+<link rel="icon" type="image/png" sizes="96x96" href="{p}logos/favicon-96.png">
+<link rel="apple-touch-icon" href="{p}logos/apple-touch-icon.png">
 <link rel="stylesheet" href="{p}estilo.css">
 {esquema(ruta, extra_ld)}
 </head>
