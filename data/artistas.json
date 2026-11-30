@@ -147,5 +147,55 @@
   ],
   "orden": 40,
   "visible": true
+ },
+ {
+  "slug": "mike-rodriguez-jr",
+  "nombre": "Mike Rodríguez Jr · NK8 La Sonora",
+  "sub": "Cumbia sonidera con sonora completa",
+  "texto": "Cumbia mexicana con la potencia de una sonora completa: metales, coros y bailarinas en escena. Un show de mucho ritmo, con temas como **Es el Amor**, **Te Espero en el Cielo** y **Basta ya de Mentiras**.",
+  "logo": "logos/mike-rodriguez.png",
+  "foto": "img/mike-rodriguez-grupo.jpg",
+  "integrantes": [],
+  "videos": [
+   {
+    "url": "video/mike-1.mp4",
+    "tipo": "archivo",
+    "poster": "video/mike-1.jpg"
+   },
+   {
+    "url": "video/mike-2.mp4",
+    "tipo": "archivo",
+    "poster": "video/mike-2.jpg"
+   }
+  ],
+  "galeria": [],
+  "orden": 50,
+  "visible": true
+ },
+ {
+  "slug": "aaron-y-su-grupo-ilusion",
+  "nombre": "Aarón y su Grupo Ilusión",
+  "sub": "Cumbia romántica desde Nezahualcóyotl, México",
+  "texto": "Uno de los grupos de cumbia más queridos de México, nacido en Ciudad Nezahualcóyotl. Más de tres décadas de cumbia romántica y sonidera, con éxitos como **Todo me gusta de ti**, **Te vas** y **El embrujo**.",
+  "logo": "logos/aaron-ilusion.png",
+  "foto": "",
+  "integrantes": [],
+  "videos": [
+   {
+    "url": "https://www.youtube.com/watch?v=4S2Mb0jlCps",
+    "tipo": "youtube"
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=ARmmViV_v2M",
+    "tipo": "youtube"
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=Xaha7jKkJfo",
+    "tipo": "youtube"
+   }
+  ],
+  "galeria": [],
+  "orden": 60,
+  "visible": true
  }
 ]
