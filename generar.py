@@ -233,6 +233,8 @@ def documento(titulo, desc, ruta, p, cuerpo, script="", extra_ld=None):
 <footer><img src="{p}logos/sg.png" alt=""><p>SG Representaciones · Contratación de artistas de {GENEROS} · Buenos Aires, Argentina</p>
 <p class="pie-link"><a href="{p}trabajo/">Trabajá con nosotros</a></p></footer>
 <div class="barra">{barra}</div>
+<a href="#" class="arriba" id="arriba" aria-label="Volver al inicio de la página" title="Volver al inicio"><span aria-hidden="true">↑</span><small>Inicio</small></a>
+<script>(function(){{var b=document.getElementById("arriba");function v(){{b.classList.toggle("ver",scrollY>400)}}addEventListener("scroll",v,{{passive:true}});v();b.addEventListener("click",function(e){{e.preventDefault();scrollTo({{top:0,behavior:"smooth"}})}})}})();</script>
 {script}
 </body>
 </html>
