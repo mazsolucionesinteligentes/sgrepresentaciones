@@ -1,9 +1,10 @@
 // Panel SG: login con un usuario, ABM de artistas en Supabase, subida de fotos/videos y botón Publicar.
+import { dosPasos, vigilarInactividad } from "./seguridad.js";
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const DOMINIO_USUARIO = "sgrepresentaciones.ar"; // "sg" → sg@sgrepresentaciones.ar
 const MAX_VIDEO = 50 * 1024 * 1024;
-const RESERVADOS = ["admin", "trabajo", "img", "video", "logos", "equipos", "data", "herramientas", "supabase"];
+const RESERVADOS = ["vendor", "admin", "trabajo", "img", "video", "logos", "equipos", "data", "herramientas", "supabase"];
 
 let sb, artistas = [], actual = null;
 
@@ -28,10 +29,17 @@ async function iniciar() {
   let cfg;
   try { cfg = await (await fetch("../supabase.json", { cache: "no-store" })).json(); } catch { return ver("v-sinconfig"); }
   if (!cfg?.url || !cfg?.anon) return ver("v-sinconfig");
-  const { createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
+  const { createClient } = await import("../vendor/supabase.mjs");
   sb = createClient(cfg.url, cfg.anon);
   const { data: { session } } = await sb.auth.getSession();
-  session ? cargarLista() : ver("v-login");
+  session ? entrar() : ver("v-login");
+}
+
+// Solo se entra con el código de 6 números del celular (la base rechaza cambios sin él).
+async function entrar() {
+  if (!(await dosPasos(sb))) return ver("v-login");
+  vigilarInactividad(sb, 30, () => ver("v-login"));
+  cargarLista();
 }
 
 $("#f-login").onsubmit = async (e) => {
@@ -44,7 +52,7 @@ $("#f-login").onsubmit = async (e) => {
   $("button", f).disabled = false;
   if (error) { err.textContent = "Usuario o contraseña incorrectos."; err.hidden = false; return; }
   err.hidden = true; f.clave.value = "";
-  cargarLista();
+  entrar();
 };
 
 $("#b-salir").onclick = async () => { await sb.auth.signOut(); ver("v-login"); };

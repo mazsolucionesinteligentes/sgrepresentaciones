@@ -1,17 +1,36 @@
-// Función "publicar": solo para el usuario logueado del panel. Dispara la Action de GitHub y consulta su estado.
+// Función "publicar": solo para el usuario logueado del panel CON verificación en 2 pasos (aal2) y desde sgrepresentaciones.ar. Dispara la Action de GitHub y consulta su estado.
 // Secreto (Supabase → Edge Functions → Secrets): GH_TOKEN = token fine-grained SOLO de este repo, permiso Actions: read/write.
 const REPO = "mazsolucionesinteligentes/sgrepresentaciones";
 const WF = "publicar.yml";
-const cors = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
+// Solo la web de SG puede llamar a esta función desde un navegador.
+const PERMITIDOS = ["https://sgrepresentaciones.ar", "https://www.sgrepresentaciones.ar"];
+const corsDe = (req: Request) => {
+  const o = req.headers.get("Origin") ?? "";
+  return {
+    "Access-Control-Allow-Origin": PERMITIDOS.includes(o) ? o : PERMITIDOS[0],
+    "Vary": "Origin",
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+  };
 };
+let cors: Record<string, string> = corsDe(new Request("https://x"));
 const json = (d: unknown, status = 200) =>
   new Response(JSON.stringify(d), { status, headers: { ...cors, "Content-Type": "application/json" } });
 
+// Nivel de la sesión (aal2 = pasó el código de 6 números). El token ya fue validado contra /auth/v1/user.
+const nivel = (auth: string) => {
+  try {
+    const b = auth.replace(/^Bearer\s+/i, "").split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    return JSON.parse(atob(b + "=".repeat((4 - (b.length % 4)) % 4))).aal ?? "";
+  } catch { return ""; }
+};
+
 Deno.serve(async (req) => {
+  cors = corsDe(req);
+  const origen = req.headers.get("Origin");
+  if (origen && !PERMITIDOS.includes(origen)) return json({ error: "Origen no permitido" }, 403);
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (req.method !== "POST") return json({ error: "Método no permitido" }, 405);
 
   // ¿Hay una sesión válida? Se lo preguntamos a Supabase Auth con el token que manda el panel.
   const apikey = req.headers.get("apikey") ?? Deno.env.get("SUPABASE_ANON_KEY") ?? "";
@@ -19,6 +38,7 @@ Deno.serve(async (req) => {
     headers: { apikey, Authorization: req.headers.get("Authorization") ?? "" },
   });
   if (!yo.ok) return json({ error: "Sin sesión" }, 401);
+  if (nivel(req.headers.get("Authorization") ?? "") !== "aal2") return json({ error: "Falta la verificación en 2 pasos" }, 401);
 
   const gh = (path: string, init: RequestInit = {}) =>
     fetch(`https://api.github.com/repos/${REPO}${path}`, {

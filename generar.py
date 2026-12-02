@@ -361,8 +361,15 @@ for a in ARTISTAS:
     (d / "index.html").write_text(pagina_artista(a), encoding="utf-8")
 (aqui / "trabajo").mkdir(exist_ok=True)
 (aqui / "trabajo" / "index.html").write_text(pagina_trabajo(), encoding="utf-8")
+# 404 propia: sin datos del hosting ni detalles técnicos (rutas absolutas porque se sirve en cualquier dirección)
+(aqui / "404.html").write_text(documento("Página no encontrada · SG Representaciones", "La página que buscás no existe.", "", "/",
+    """<section class="todos" style="text-align:center;padding:70px 20px"><h1>Esta página no existe</h1>
+  <p>Puede que el link esté mal escrito. Mirá todos nuestros artistas desde el inicio.</p>
+  <p style="margin-top:22px"><a class="btn" href="/">Ir al inicio</a></p></section>""").replace(
+    '<meta charset="utf-8">', '<meta charset="utf-8">\n<meta name="robots" content="noindex">', 1).replace(
+    f'<link rel="canonical" href="{DOMINIO}/">', ''), encoding="utf-8")
 rutas = [""] + [a["slug"] + "/" for a in ARTISTAS]
 (aqui / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                   + "".join(f"  <url><loc>{DOMINIO}/{r}</loc></url>\n" for r in rutas) + "</urlset>\n", encoding="utf-8")
-(aqui / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /admin/\nSitemap: {DOMINIO}/sitemap.xml\n", encoding="utf-8")
+(aqui / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {DOMINIO}/sitemap.xml\n", encoding="utf-8")
 print("OK:", ", ".join(["index.html", "trabajo/index.html"] + [r + "index.html" for r in rutas[1:]]), "+ sitemap.xml + robots.txt")
